@@ -131,6 +131,80 @@
     .hero { padding: 64px 0 48px; }
     .caso { padding: 26px; }
   }
+
+  /* ---------- animaciones ---------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-40px, 20px) scale(1.08); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,183,42,.45); }
+    50%      { box-shadow: 0 0 0 8px rgba(245,183,42,0); }
+  }
+
+  .hero .wrap > * { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+  .hero .wrap > *:nth-child(1) { animation-delay: .05s; }
+  .hero .wrap > *:nth-child(2) { animation-delay: .15s; }
+  .hero .wrap > *:nth-child(3) { animation-delay: .25s; }
+  .hero .wrap > *:nth-child(4) { animation-delay: .35s; }
+  .hero .wrap > *:nth-child(5) { animation-delay: .45s; }
+  .hero .wrap > *:nth-child(6) { animation-delay: .55s; }
+  .hero .wrap > *:nth-child(7) { animation-delay: .65s; }
+
+  .hero::before { animation: drift 18s ease-in-out infinite alternate; }
+  .tag { animation: pulse 2.4s ease-out infinite; }
+
+  .reveal {
+    opacity: 0; transform: translateY(26px);
+    transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  nav ul a { position: relative; }
+  nav ul a::after {
+    content: ""; position: absolute; left: 0; bottom: -4px; width: 0; height: 2px;
+    background: var(--accent); transition: width .25s ease;
+  }
+  nav ul a:hover::after { width: 100%; }
+
+  .card { position: relative; overflow: hidden; }
+  .card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(245,183,42,.12) 50%, transparent 70%);
+    background-size: 200% 100%; transition: opacity .3s;
+  }
+  .card:hover::after { opacity: 1; animation: shimmer 1.4s linear infinite; }
+  .card:hover { box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+
+  .chip { transition: transform .2s ease, background .2s ease; }
+  .chip:hover { transform: translateY(-2px) scale(1.05); background: #22303d; }
+
+  .btn { transition: transform .2s ease, filter .2s ease, box-shadow .2s ease; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+
+  .caso { transition: border-color .4s ease; }
+  .caso:hover { border-color: rgba(61,217,176,.45); }
+
+  .exp-item { transition: transform .3s ease; }
+  .exp-item:hover { transform: translateX(4px); }
+  .exp-item::before { transition: transform .3s ease, background .3s ease; }
+  .exp-item:hover::before { transform: scale(1.4); background: var(--accent-2); }
+
+  .stat { transition: transform .3s ease, border-color .3s ease; }
+  .stat:hover { transform: translateY(-3px); border-color: var(--accent-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important; transition: none !important; scroll-behavior: auto !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+  }
+
 </style>
 </head>
 <body>
@@ -330,6 +404,38 @@
     <span>Portafolio en construcción</span>
   </div>
 </footer>
+
+
+<script>
+  (function () {
+    var targets = document.querySelectorAll(
+      'section .wrap > h2, section .wrap > p.sub, section .wrap > .grid, section .wrap > .caso, ' +
+      'section .wrap > .exp, section .wrap > .skills, section .wrap > .edu, section .wrap > p, ' +
+      '.contacto .wrap > *'
+    );
+    targets.forEach(function (el) { el.classList.add('reveal'); });
+
+    document.querySelectorAll('.grid, .edu, .skills, .exp').forEach(function (group) {
+      Array.prototype.forEach.call(group.children, function (child, i) {
+        child.style.transitionDelay = (i * 0.12) + 's';
+      });
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(function (el) { el.classList.add('visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    targets.forEach(function (el) { io.observe(el); });
+  })();
+</script>
 
 </body>
 </html>
